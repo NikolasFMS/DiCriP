@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DECODER - Companion App</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0a09">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DiCriP Decoder">
+  <!-- Lucide Icons -->
+  <script src="js/lucide.min.js"></script>
+</head>
+<body>
+  <div class="crt-overlay"></div>
+  <div class="scanline"></div>
+  <div id="timer-alert-overlay" class="timer-alert-overlay"></div>
+
+  <div class="app-container">
+    <header>
+      <h1 class="title">
+        <span class="title-main glitch-text" id="title-text">ДЕКОДЕР</span>
+      </h1>
+      <div class="header-actions">
+        <button id="lang-btn" class="icon-btn" style="font-family: monospace; font-weight: bold; font-size: 0.8rem;">RU</button>
+        <button id="settings-btn" class="icon-btn" title="Настройки"><i data-lucide="settings"></i></button>
+        <button id="score-btn" class="icon-btn active-indicator" title="Score">
+          <i data-lucide="trophy"></i>
+          <span id="score-dot" class="active-dot" style="display: none;"></span>
+        </button>
+        <button id="rules-btn" class="icon-btn" title="Rules"><i data-lucide="book-open"></i></button>
+        <button id="sound-btn" class="icon-btn active-indicator" title="Sound">
+          <i data-lucide="volume-2"></i>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="team-switcher">
+        <button id="team-white-btn" class="team-btn white active">Белая команда</button>
+        <button id="team-grey-btn" class="team-btn grey">Серая команда</button>
+      </div>
+
+      <div class="round-info">
+        <button id="prev-round-btn" class="icon-btn"><i data-lucide="chevron-left"></i></button>
+        <div class="round-display">
+          <span class="round-label" id="round-label">Раунд</span>
+          <span class="round-number" id="round-number">1</span>
+          
+          <!-- Timer Interface -->
+          <div class="timer-container" id="timer-container">
+            <div class="timer-main" id="timer-main">
+              <div class="timer-display-wrapper">
+                <span class="timer-value" id="timer-display">60</span>
+                <span class="timer-label">сек</span>
+              </div>
+              <div class="timer-actions">
+                <button id="timer-toggle-btn" class="timer-action-btn primary" title="Старт/Пауза">
+                  <i data-lucide="play"></i>
+                </button>
+                <button id="timer-reset-btn" class="timer-action-btn" title="Сброс">
+                  <i data-lucide="rotate-ccw"></i>
+                </button>
+                <button id="timer-settings-btn" class="timer-action-btn" title="Настройки">
+                  <i data-lucide="settings"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="timer-settings" class="timer-settings-panel">
+              <div class="settings-section">
+                <div class="settings-label" data-i18n="roundTime">Время раунда</div>
+                <div class="preset-grid">
+                  <button class="preset-btn" data-duration="30">30</button>
+                  <button class="preset-btn" data-duration="45">45</button>
+                  <button class="preset-btn active" data-duration="60">60</button>
+                  <button class="preset-btn" data-duration="90">90</button>
+                  <button class="preset-btn" data-duration="120">120</button>
+                  <button class="preset-btn" data-duration="180">180</button>
+                </div>
+              </div>
+
+              <div class="settings-section">
+                <div class="settings-label" data-i18n="customDuration">Своё время</div>
+                <div class="custom-input-group">
+                  <input type="number" id="custom-duration-input" min="5" max="600" step="5" placeholder="сек" class="custom-input">
+                  <button id="set-custom-duration-btn" class="apply-btn" data-i18n="apply">Применить</button>
+                </div>
+              </div>
+
+              <div class="settings-section">
+                <div class="settings-row">
+                  <div class="settings-label" data-i18n="timerSound">Звук таймера</div>
+                  <button id="timer-sound-toggle" class="toggle-btn">
+                    <span class="toggle-track"></span>
+                    <span class="toggle-knob"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button id="next-round-btn" class="icon-btn"><i data-lucide="chevron-right"></i></button>
+      </div>
+
+      <div id="challenge-display-container" style="display: none;">
+        <!-- Challenge details will be injected here -->
+      </div>
+
+      <div class="keywords-container">
+        <div class="keywords-header">
+          <div class="keywords-title">
+            <span class="keywords-label" id="keywords-label">Ключевые слова</span>
+            <button id="toggle-keywords-visibility" class="icon-btn" style="padding: 0.25rem;"><i data-lucide="eye-off"></i></button>
+          </div>
+          <button id="manual-select-btn" class="icon-btn" style="padding: 0.25rem;"><i data-lucide="edit"></i></button>
+        </div>
+        <div id="keywords-content">
+          <!-- Keywords or hidden message will be here -->
+        </div>
+      </div>
+
+      <div class="card-display">
+        <div id="code-card" class="card white">
+          <div class="card-scanner"></div>
+          <div class="card-pattern"></div>
+          <div class="card-header-text" id="card-header-text">ЗАЩИЩЕННАЯ ПЕРЕДАЧА</div>
+          
+          <div id="card-content-reveal" style="display: none;">
+            <div class="code-container">
+              <div class="digits" id="code-digits">
+                <!-- Digits will be here -->
+              </div>
+              <div class="code-label" id="code-label">Код доступа</div>
+            </div>
+          </div>
+
+          <div id="card-content-hidden">
+            <div class="reveal-prompt">
+              <div class="eye-icon-container">
+                <i data-lucide="eye" style="opacity: 0.2; width: 48px; height: 48px;"></i>
+              </div>
+              <span class="reveal-text" id="reveal-text">Нажмите чтобы увидеть</span>
+            </div>
+          </div>
+
+          <div class="card-footer-text">ИД: <span id="card-id"></span></div>
+        </div>
+      </div>
+
+      <div class="actions-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <button id="toggle-reveal-btn" class="action-btn">
+          <i data-lucide="eye"></i>
+          <span id="reveal-btn-text">Показать</span>
+        </button>
+        <button id="notebook-btn" class="action-btn">
+          <i data-lucide="edit-3"></i>
+          <span id="notebook-btn-text">Блокнот</span>
+        </button>
+        <button id="history-btn" class="action-btn">
+          <i data-lucide="history"></i>
+          <span id="history-btn-text">История</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Notebook Modal -->
+  <div id="notebook-modal" class="modal-overlay">
+    <div class="modal-content" style="max-height: 95vh; width: 95%;">
+      <div class="modal-header">
+        <h2 id="notebook-title" style="font-size: 1.25rem; font-weight: 700;">Блокнот</h2>
+        <button class="modal-close-btn icon-btn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="notebook-team-switcher" class="team-switcher" style="margin-bottom: 1.5rem;">
+          <button id="nb-team-white-btn" class="team-btn white active" style="padding: 0.5rem;">Белая</button>
+          <button id="nb-team-grey-btn" class="team-btn grey" style="padding: 0.5rem;">Серая</button>
+        </div>
+        
+        <div id="notebook-grid" style="display: grid; grid-template-columns: 1fr; gap: 1rem;">
+          <!-- Grid items 1-4 will be here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-body">
+        <h3 id="reset-title" style="font-size: 1.125rem; font-weight: 700; margin-bottom: 0.5rem;">Начать новую игру?</h3>
+        <p id="reset-text" style="color: var(--stone-400); font-size: 0.875rem; margin-bottom: 1.5rem;">Текущий прогресс будет потерян. Это действие нельзя отменить.</p>
+        <div style="display: flex; gap: 0.75rem;">
+          <button id="reset-cancel-btn" class="btn-secondary">Отмена</button>
+          <button id="reset-confirm-btn" class="btn-primary" style="background-color: var(--emerald-600);">Начать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scoreboard Modal -->
+  <div id="score-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="score-title" style="font-size: 1.25rem; font-weight: 700;">Счет</h2>
+        <button class="modal-close-btn icon-btn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <!-- White Team Score -->
+        <div class="score-team-row">
+          <div class="score-team-header" id="score-white-team">Белая команда</div>
+          <div class="score-controls">
+            <div class="score-control-item">
+              <span class="score-label intercept-label" id="intercept-label-1">Перехваты</span>
+              <div class="score-value-controls">
+                <button class="score-adjust-btn" onclick="game.updateScore('white', 'intercept', -1)"><i data-lucide="minus"></i></button>
+                <span class="score-value" id="white-intercept">0</span>
+                <button class="score-adjust-btn" onclick="game.updateScore('white', 'intercept', 1)"><i data-lucide="plus"></i></button>
+              </div>
+            </div>
+            <div class="score-control-item">
+              <span class="score-label miss-label" id="miss-label-1">Помехи</span>
+              <div class="score-value-controls">
+                <button class="score-adjust-btn" onclick="game.updateScore('white', 'miss', -1)"><i data-lucide="minus"></i></button>
+                <span class="score-value" id="white-miss">0</span>
+                <button class="score-adjust-btn" onclick="game.updateScore('white', 'miss', 1)"><i data-lucide="plus"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Grey Team Score -->
+        <div class="score-team-row">
+          <div class="score-team-header" id="score-grey-team">Серая команда</div>
+          <div class="score-controls">
+            <div class="score-control-item">
+              <span class="score-label intercept-label" id="intercept-label-2">Перехваты</span>
+              <div class="score-value-controls">
+                <button class="score-adjust-btn" onclick="game.updateScore('grey', 'intercept', -1)"><i data-lucide="minus"></i></button>
+                <span class="score-value" id="grey-intercept">0</span>
+                <button class="score-adjust-btn" onclick="game.updateScore('grey', 'intercept', 1)"><i data-lucide="plus"></i></button>
+              </div>
+            </div>
+            <div class="score-control-item">
+              <span class="score-label miss-label" id="miss-label-2">Помехи</span>
+              <div class="score-value-controls">
+                <button class="score-adjust-btn" onclick="game.updateScore('grey', 'miss', -1)"><i data-lucide="minus"></i></button>
+                <span class="score-value" id="grey-miss">0</span>
+                <button class="score-adjust-btn" onclick="game.updateScore('grey', 'miss', 1)"><i data-lucide="plus"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="history-modal" class="modal-overlay">
+    <div class="modal-content" style="max-height: 80vh; margin-top: auto; border-bottom-left-radius: 0; border-bottom-right-radius: 0;">
+      <div class="modal-header">
+        <div>
+          <h2 id="history-title" style="font-size: 1.25rem; font-weight: 700;">Архив кодов</h2>
+          <p id="history-team-name" style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--emerald-500); margin-top: 0.25rem;">Белая команда</p>
+        </div>
+        <button class="modal-close-btn icon-btn"><i data-lucide="chevron-down"></i></button>
+      </div>
+      <div class="modal-body" id="history-list">
+        <!-- History items will be here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rules-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="rules-title" style="font-size: 1.25rem; font-weight: 700;">Правила</h2>
+        <button class="modal-close-btn icon-btn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="rules-content" style="font-size: 0.875rem; color: var(--stone-300); line-height: 1.5;">
+          <!-- Rules content based on language -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyword Generator Modal -->
+  <div id="keyword-gen-modal" class="modal-overlay">
+    <div class="modal-content" style="max-height: 90vh;">
+      <div class="modal-header">
+        <h2 id="keyword-gen-title" style="font-size: 1.25rem; font-weight: 700;">Генератор слов</h2>
+        <button class="modal-close-btn icon-btn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="keyword-gen-text" style="color: var(--stone-400); font-size: 0.875rem; margin-bottom: 1.5rem;">Сгенерировать новые слова для обеих команд?</p>
+        
+        <!-- Dictionaries Section -->
+        <div class="dictionaries-section" style="margin-bottom: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 1rem;">
+          <h3 id="dictionaries-title" style="font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--emerald-500); margin: 1rem 0;">Используемые словари</h3>
+          <div id="select-all-container"></div>
+          <div id="dictionaries-list" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto; padding-right: 0.5rem;">
+            <!-- Dictionaries will be listed here dynamically -->
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem;">
+          <button id="keyword-gen-confirm-btn" class="btn-primary">Генерировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Word Selector Modal -->
+  <div id="word-selector-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="word-selector-title" style="font-size: 1.25rem; font-weight: 700;">Выбор слов</h2>
+        <button class="modal-close-btn icon-btn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="word-selector-list" style="display: grid; grid-template-columns: 1fr; gap: 0.75rem;">
+          <!-- Word inputs will be here -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="word-selector-save-btn" class="btn-primary">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Summary Modal -->
+  <div id="summary-modal" class="modal-overlay">
+    <div class="modal-content" style="max-height: 95vh; width: 95%;">
+      <div class="modal-header">
+        <h2 id="summary-title" style="font-size: 1.25rem; font-weight: 700;">Итоги игры</h2>
+        <button class="modal-close-btn icon-btn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body" id="summary-content">
+        <!-- Summary content will be here -->
+      </div>
+      <div class="modal-footer">
+        <button id="summary-reset-btn" class="btn-primary">Новая игра</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme Selector Modal -->
+  <div id="theme-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="theme-title" style="font-size: 1.25rem; font-weight: 700;">Внешний вид</h2>
+        <button class="modal-close-btn icon-btn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="theme-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <!-- Themes will be listed here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Challenge Settings Modal -->
+  <div id="challenge-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="challenge-title" style="font-size: 1.25rem; font-weight: 700;">Режим испытаний</h2>
+        <button class="modal-close-btn icon-btn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; padding: 1rem; border-radius: 0.75rem; border: 1px solid var(--border-color); background: rgba(255,255,255,0.02);">
+          <span style="font-weight: 700; color: var(--text-main);" id="challenge-toggle-label">Включить режим</span>
+          <div id="challenge-master-toggle" style="width: 3.5rem; height: 1.75rem; background: var(--stone-800); border-radius: 1rem; position: relative; cursor: pointer; transition: all 0.3s;">
+            <div id="challenge-toggle-knob" style="width: 1.25rem; height: 1.25rem; background: white; border-radius: 50%; position: absolute; top: 0.25rem; left: 0.25rem; transition: all 0.3s;"></div>
+          </div>
+        </div>
+        
+        <div id="challenge-settings-list" style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem;">
+          <!-- Settings will be listed here -->
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 id="challenges-pool-title" style="font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--yellow-500); margin: 0;">Пул испытаний</h3>
+          <button id="challenge-select-all-btn" class="btn-select-all" style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--yellow-500); background: transparent; border: 1px solid var(--yellow-500); border-radius: 0.5rem; padding: 0.375rem 0.75rem; cursor: pointer; transition: all 0.2s;">Выбрать все</button>
+        </div>
+        <div id="challenge-pool-list" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 300px; overflow-y: auto; padding-right: 0.5rem;">
+          <!-- Individual challenges will be listed here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="modal-overlay">
+    <div class="modal-content settings-dialog">
+      <div class="modal-header">
+        <h2 id="settings-title" style="font-size: 1.25rem; font-weight: 700;">Настройки</h2>
+        <button class="modal-close-btn icon-btn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body settings-list">
+        <button id="settings-keywords-btn" class="settings-item"><i data-lucide="key"></i><span id="settings-keywords-label">Генератор слов</span><i data-lucide="chevron-right" class="settings-chevron"></i></button>
+        <button id="settings-theme-btn" class="settings-item"><i data-lucide="palette"></i><span id="settings-theme-label">Внешний вид</span><i data-lucide="chevron-right" class="settings-chevron"></i></button>
+        <button id="settings-challenge-btn" class="settings-item"><i data-lucide="zap"></i><span id="settings-challenge-label">Режим испытаний</span><i data-lucide="chevron-right" class="settings-chevron"></i></button>
+      </div>
+      <div class="modal-footer settings-footer">
+        <button id="reinstall-app-btn" class="settings-item settings-refresh"><i data-lucide="refresh-cw"></i><span id="settings-refresh-label">Обновить приложение и кэш</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/script.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('SW registered'))
+          .catch(err => console.log('SW error', err));
+      });
+    }
+  </script>
+</body>
+</html>
