@@ -1,7 +1,7 @@
 {
   "id": "./?app=dicrip-decoder-companion-v1",
-  "name": "DiCriP — Decrypto Companion",
-  "short_name": "DiCriP Decoder",
+  "name": "Decrypto  Companion",
+  "short_name": "Decrypto",
   "description": "Companion app for Decrypto board game",
   "start_url": "./index.html?app=dicrip-decoder-companion-v1",
   "scope": "./",
